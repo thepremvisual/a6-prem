@@ -1,0 +1,29 @@
+import tensorflow as tf
+from tensorflow.keras import layers, Model
+# 1. Define parameters
+seq_len = 5
+embed_dim = 8
+num_heads = 2
+# 2. Input layer
+inputs = layers.Input(shape=(seq_len, embed_dim))
+# 3. Multi-Head Self-Attention
+attention = layers.MultiHeadAttention(
+num_heads=num_heads, key_dim=embed_dim // num_heads
+)(inputs, inputs)
+# 4. Residual connection and normalization
+x = layers.LayerNormalization()(inputs + attention)
+# 5. Feedforward network
+ffn = layers.Dense(16, activation="relu")(x)
+ffn = layers.Dense(embed_dim)(ffn)
+# 6. Final normalization
+outputs = layers.LayerNormalization()(x + ffn)
+# 7. Build Transformer model
+model = Model(inputs, outputs)
+# 8. Generate sample input
+sample = tf.random.normal((1, seq_len, embed_dim))
+# 9. Forward pass
+result = model(sample)
+print("Input Shape:", sample.shape)
+print("Output Shape:", result.shape)
+print("Number of Attention Heads:", num_heads)
+model.summary()
